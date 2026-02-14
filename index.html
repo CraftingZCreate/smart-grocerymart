@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart GroceryMart</title>
+
+<style>
+:root {
+  --bg: #f4f4f4;
+  --card: white;
+  --text: black;
+}
+
+body.dark {
+  --bg: #1e1e1e;
+  --card: #2c2c2c;
+  --text: white;
+}
+
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background: var(--bg);
+  margin: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  color: var(--text);
+}
+
+.app {
+  background: var(--card);
+  width: 420px;
+  padding: 20px;
+  border-radius: 15px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+}
+
+h2 {
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.toggle-btn {
+  text-align: right;
+  margin-bottom: 10px;
+}
+
+button {
+  padding: 8px 12px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  background: #667eea;
+  color: white;
+}
+
+button:hover {
+  opacity: 0.9;
+}
+
+input, select {
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+ul {
+  list-style: none;
+  padding: 0;
+}
+
+li {
+  padding: 8px;
+  margin-bottom: 5px;
+  border-radius: 8px;
+  background: #e5e7eb;
+  display: flex;
+  justify-content: space-between;
+}
+
+body.dark li {
+  background: #444;
+}
+
+.checked {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+
+.category-title {
+  font-weight: bold;
+  margin-top: 10px;
+}
+
+.summary {
+  margin-top: 10px;
+  font-weight: bold;
+}
+
+footer {
+  margin-top: 15px;
+  text-align: center;
+  font-size: 12px;
+  opacity: 0.7;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+  <h2>🛒 Smart GroceryMart</h2>
+
+  <div class="toggle-btn">
+    <button onclick="toggleDark()">Toggle Dark Mode</button>
+  </div>
+
+  <input type="text" id="itemInput" placeholder="Item name">
+  <input type="number" id="priceInput" placeholder="Price">
+  
+  <select id="categoryInput">
+    <option value="সবজি">সবজি</option>
+    <option value="মাছ">মাছ</option>
+    <option value="মাংস">মাংস</option>
+    <option value="নাস্তা">নাস্তা</option>
+  </select>
+
+  <button onclick="addItem()">Add Item</button>
+
+  <div id="listContainer"></div>
+
+  <div class="summary">
+    Total This Month: ৳ <span id="monthlyTotal">0</span>
+  </div>
+
+  <footer>
+    © 2026 Smart GroceryMart | Demo Project
+  </footer>
+</div>
+
+<script>
+let items = JSON.parse(localStorage.getItem("items")) || [];
+
+function saveData() {
+  localStorage.setItem("items", JSON.stringify(items));
+}
+
+function toggleDark() {
+  document.body.classList.toggle("dark");
+}
+
+function addItem() {
+  const name = document.getElementById("itemInput").value;
+  const price = document.getElementById("priceInput").value;
+  const category = document.getElementById("categoryInput").value;
+
+  if (!name || !price) return;
+
+  const month = new Date().getMonth();
+
+  items.push({
+    name,
+    price: Number(price),
+    category,
+    checked: false,
+    month
+  });
+
+  document.getElementById("itemInput").value = "";
+  document.getElementById("priceInput").value = "";
+
+  render();
+}
+
+function toggleItem(index) {
+  items[index].checked = !items[index].checked;
+  render();
+}
+
+function deleteItem(index) {
+  items.splice(index, 1);
+  render();
+}
+
+function render() {
+  const container = document.getElementById("listContainer");
+  container.innerHTML = "";
+
+  const categories = ["সবজি","মাছ","মাংস","নাস্তা"];
+  const currentMonth = new Date().getMonth();
+  let monthlyTotal = 0;
+
+  categories.forEach(cat => {
+    const catItems = items.filter(item => item.category === cat);
+    if (catItems.length > 0) {
+      const title = document.createElement("div");
+      title.className = "category-title";
+      title.textContent = cat;
+      container.appendChild(title);
+
+      const ul = document.createElement("ul");
+
+      catItems.forEach((item, index) => {
+        const li = document.createElement("li");
+        li.className = item.checked ? "checked" : "";
+        li.innerHTML = `
+          <span onclick="toggleItem(${items.indexOf(item)})">
+            ${item.name} - ৳${item.price}
+          </span>
+          <button onclick="deleteItem(${items.indexOf(item)})">X</button>
+        `;
+        ul.appendChild(li);
+
+        if (item.month === currentMonth) {
+          monthlyTotal += item.price;
+        }
+      });
+
+      container.appendChild(ul);
+    }
+  });
+
+  document.getElementById("monthlyTotal").textContent = monthlyTotal;
+  saveData();
+}
+
+render();
+</script>
+
+</body>
+</html>
